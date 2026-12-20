@@ -32,6 +32,8 @@ node "${CLAUDE_PLUGIN_ROOT}/estampes.mjs" open "${CLAUDE_SESSION_ID}" "${CLAUDE_
    It tells you what did not work on the page. Fix that in the same file and show it again.
 5. Answer in the terminal, in full. The page is thrown away, so the answer must make sense without it, and nothing important may be only on the page. Say that the page is open, and point to it where that helps: "the diagram on the page shows the retry path".
 
+Run each Estampes command by itself and exactly as written here, without variables or `&&`. Those run without asking the person for permission, and anything else does not.
+
 The page is view-only. The person cannot reply or choose anything on it, so do not ask them anything there.
 
 This is for this request only. Make another page when they call Estampes again. If they ask for a change to this page, edit its file and show it again.

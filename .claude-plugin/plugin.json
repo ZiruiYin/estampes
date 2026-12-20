@@ -1,6 +1,6 @@
 {
   "name": "estampes",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Answers with a picture beside them. Opens a temporary, view-only page in a browser tab with diagrams, charts, tables or a layout made for the question.",
   "author": {
     "name": "Zirui Yin"
