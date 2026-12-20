@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { drawChart } from '../src/chart.mjs';
+import { buildPage } from '../src/page.mjs';
+
+const ORIGIN = 'http://127.0.0.1:1';
+const chart = (type, table, options = '') => drawChart(`type: ${type}\n${options}\n${table}`);
+const count = (text, part) => text.split(part).length - 1;
+
+test('a quick page takes its title from the first heading, without Markdown', () => {
+  const { title, html, errors } = buildPage('# The `login` *flow* & more\n\nText', 'quick', ORIGIN);
+  assert.equal(title, 'The login flow & more');
+  assert.match(html, /<title>The login flow &amp; more<\/title>/);
+  assert.deepEqual(errors, []);
+});
+
+test('a quick page loads only the scripts it needs, and marks those a kept copy leaves out', () => {
+  const plain = buildPage('# A\n\nText', 'quick', ORIGIN).html;
+  assert.ok(!plain.includes('mermaid.min.js') && !plain.includes('pointermove'));
+  const full = buildPage('# A\n```mermaid\nflowchart LR\n  A --> B\n```\n```chart\n| a | b |\n| x | 1 |\n```', 'quick', ORIGIN).html;
+  assert.match(full, /<figure class="diagram">flowchart LR\n {2}A --&gt; B<\/figure>/);
+  assert.match(full, /<script data-live src="[^"]*mermaid.min.js">/);
+  assert.match(full, /pointermove/);
+});
+
+test('a chart that cannot be drawn is reported by number, and the page still has the rest', () => {
+  const { html, errors } = buildPage('# A\n```chart\n| a | b |\n| x | 1 |\n```\n```chart\n| a | b |\n| x | many |\n```\n\nThe end', 'quick', ORIGIN);
+  assert.deepEqual(errors, ['Chart 2: Row 1, column "b": "many" is not a number.']);
+  assert.match(html, /could not be drawn/);
+  assert.match(html, /The end/);
+});
+
+test('free HTML stays as written, with the report added on an existing line', () => {
+  const source = '<!doctype html>\n<html><head lang="en">\n<title>Mine</title></head>\n<body><header>Hi</header></body></html>';
+  const { title, html } = buildPage(source, 'free', ORIGIN);
+  assert.equal(title, 'Mine');
+  assert.equal(html.replace(`<script src="${ORIGIN}/lib/report.js"></script>`, ''), source);
+  assert.match(html, /<head lang="en"><script/);
+  assert.match(buildPage('<header>Hi</header>', 'free', ORIGIN).html, /^<!doctype html><script[^>]*><\/script><header>/);
+});
+
+test('one series of bars prints each value, and several get a legend and tooltips', () => {
+  const one = chart('bar', '| a | ms |\n| --- | ---: |\n| x | 1,200 |\n| y | 30 |', 'unit: ms');
+  assert.match(one, />1,200 ms<\/text>/);
+  assert.ok(!one.includes('legend') && !one.includes('data-tip'));
+  const two = chart('bar', '| a | p50 | p95 |\n| x | 1 | 2 |\n| y | 3 | 4 |');
+  assert.match(two, /class="legend"/);
+  assert.equal(count(two, 'data-tip='), 2);
+});
+
+test('negative bars go left of zero', () => {
+  const html = chart('bar', '| a | b |\n| up | 10 |\n| down | −5 |');
+  const [up, down] = [...html.matchAll(/d="M([\d.]+),[\d.]+H([\d.]+)/g)].map(([, from, to]) => [Number(from), Number(to)]);
+  assert.equal(up[0], down[0]);
+  assert.ok(up[1] > up[0] && down[1] < down[0]);
+  assert.match(html, />−5<\/text>/);
+});
+
+test('a stack adds up its parts and refuses negative ones', () => {
+  assert.match(chart('stack', '| a | b | c |\n| x | 10 | 5 |', 'unit: $'), />\$15<\/text>/);
+  assert.throws(() => chart('stack', '| a | b |\n| x | -1 |'), /cannot show negative/);
+});
+
+test('a line breaks where a number is missing', () => {
+  const html = chart('line', '| day | n |\n| 1 | 1 |\n| 2 | 2 |\n| 3 | |\n| 4 | 2 |\n| 5 | 3 |');
+  assert.equal(count(html, '<polyline'), 2);
+  assert.ok(!html.includes('NaN'));
+});
+
+test('charts of odd numbers have no broken coordinates', () => {
+  for (const type of ['bar', 'stack', 'line']) {
+    for (const cells of ['0 | 0', '5 | 5', '0.001 | 0.002', '1000000 | 3', ' | 4']) {
+      const html = chart(type, `| a | b | c |\n| x | ${cells} |`);
+      assert.ok(!/NaN|Infinity|undefined/.test(html), `${type} of ${cells}`);
+    }
+  }
+});
+
+test('a chart says what is wrong with its block', () => {
+  assert.throws(() => chart('pie', '| a | b |\n| x | 1 |'), /"pie" is not a chart type. Use bar, stack, line/);
+  assert.throws(() => chart('bar', '| a | b |'), /at least one row/);
+  assert.throws(() => chart('bar', '| a | b |\n| x | 1 | 2 |'), /Row 1 has 3 cells and the header has 2/);
+  assert.throws(() => chart('bar', 'colour: red\n| a | b |\n| x | 1 |'), /"colour: red" is neither an option/);
+  assert.throws(() => chart('bar', `| a |${' s |'.repeat(9)}\n| x |${' 1 |'.repeat(9)}`), /9 series/);
+});
+
+test('what is written in a chart cannot become markup', () => {
+  const html = chart('bar', '| a | <b>one</b> | two |\n| "><script>x</script> | 1 | 2 |', 'title: <i>T</i>');
+  assert.ok(!/<script|<b>|<i>/.test(html));
+});

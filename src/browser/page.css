@@ -1,0 +1,139 @@
+/* The quick format's look: a woodblock print in Prussian blue, the ink of the aizuri-e.
+   The band at the top is their bokashi, a color wiped from dark to nothing. */
+:root {
+  color-scheme: light;
+  --paper: #fafbfc;
+  --ink: #10253f;
+  --ink-soft: #4d6480;
+  --prussian: #123a6b;
+  --blue: #1f5fa8;
+  --wash: #eaf1f8;
+  --rule: #d3dde7;
+  --s0: transparent;
+  --s1: #1f5fa8;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --s5: #ee7fac;
+  --s6: #008a17;
+  --s7: #6a4ce2;
+  --s8: #ec4647;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 19px/1.5 "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+body::before {
+  content: "";
+  display: block;
+  height: 84px;
+  background: linear-gradient(var(--prussian), #2c68a6 30%, #a9c6e0 68%, var(--paper));
+}
+
+main { max-width: 1040px; margin: 0 auto; padding: 20px 32px 96px; }
+main > :first-child { margin-top: 0; }
+
+/* Words */
+h1, h2, h3, h4, p, ul, ol, blockquote { max-width: 42rem; }
+h1, h2, h3, h4 { color: var(--prussian); line-height: 1.12; text-wrap: balance; }
+h1 { margin: 0 0 20px; font-size: 46px; font-weight: 800; letter-spacing: -0.012em; }
+h2 { margin: 56px 0 12px; font-size: 30px; font-weight: 700; }
+h3 { margin: 36px 0 8px; font-size: 22px; font-weight: 700; }
+h4 { margin: 28px 0 4px; font-size: 19px; font-weight: 700; }
+h1 + p { font-size: 23px; line-height: 1.4; }
+p, ul, ol { margin: 0 0 16px; }
+ul, ol { padding-left: 1.3em; }
+li { margin-bottom: 4px; }
+li::marker { color: var(--blue); }
+a { color: var(--blue); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+hr { margin: 48px 0; border: 0; border-top: 1px solid var(--rule); }
+blockquote { margin: 24px 0; padding: 16px 20px; background: var(--wash); }
+blockquote > :last-child { margin-bottom: 0; }
+img { max-width: 100%; }
+
+code, pre { font-family: "Cascadia Code", ui-monospace, Consolas, Menlo, monospace; font-size: 0.8em; }
+code { padding: 0.15em 0.35em; background: var(--wash); border-radius: 3px; }
+pre { margin: 20px 0; padding: 18px 20px; overflow-x: auto; background: var(--wash); line-height: 1.55; }
+pre code { padding: 0; background: none; font-size: inherit; }
+
+/* Tables */
+.table { margin: 24px 0; overflow-x: auto; }
+table { border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+th, td { padding: 9px 28px 9px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { border-bottom: 2px solid var(--prussian); color: var(--prussian); font-weight: 700; vertical-align: bottom; }
+
+/* Figures */
+figure { margin: 32px 0; }
+figcaption { margin-bottom: 14px; color: var(--prussian); font-size: 20px; font-weight: 700; line-height: 1.25; }
+.diagram { overflow-x: auto; }
+/* Its source, until it is drawn. */
+.diagram:not(:has(svg)):not(.failed) { color: transparent; white-space: pre; max-height: 240px; overflow: hidden; }
+.diagram svg { display: block; height: auto; }
+/* Everywhere, so that Mermaid also measures with these digits. */
+svg * { font-variant-numeric: lining-nums; }
+.failed { padding: 16px 20px; background: #fdeeee; }
+.failed p { margin: 0; }
+.failed pre { margin: 12px 0 0; padding: 0; background: none; }
+
+.chart { max-width: 820px; overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 520px; height: auto; overflow: visible; }
+.chart text { fill: var(--ink); font-size: 15px; font-variant-numeric: lining-nums tabular-nums; }
+.chart .quiet { fill: var(--ink-soft); }
+.grid { stroke: #e3e9ef; stroke-width: 1; }
+.axis { stroke: #a8b7c6; stroke-width: 1; }
+.crosshair { stroke: var(--ink-soft); stroke-width: 1; }
+.line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dot { fill: var(--c); stroke: var(--paper); stroke-width: 2; }
+path[class^="s"] { fill: var(--c); }
+.hit { fill: transparent; }
+.row:hover .hit, .row:focus-visible .hit { fill: var(--wash); }
+.row:focus, .hit:focus { outline: none; }
+.hit:focus-visible { outline: 2px solid var(--blue); }
+
+.s0 { --c: var(--s0); } .s1 { --c: var(--s1); } .s2 { --c: var(--s2); }
+.s3 { --c: var(--s3); } .s4 { --c: var(--s4); } .s5 { --c: var(--s5); }
+.s6 { --c: var(--s6); } .s7 { --c: var(--s7); } .s8 { --c: var(--s8); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; max-width: none; margin: 0 0 12px; padding: 0; list-style: none; font-size: 17px; }
+.legend li { display: flex; align-items: center; gap: 8px; margin: 0; }
+.key { flex: none; width: 14px; height: 3px; border-radius: 2px; background: var(--c); }
+.key.block { width: 12px; height: 12px; border-radius: 3px; }
+
+details { margin-top: 12px; }
+summary { width: fit-content; color: var(--blue); font-size: 17px; cursor: pointer; }
+.numbers { margin-top: 8px; font-size: 17px; }
+.numbers th, .numbers td { padding-top: 5px; padding-bottom: 5px; }
+.numbers tbody th { font-weight: 400; }
+.numbers th:not(:first-child), .numbers td { text-align: right; }
+
+.tip {
+  position: fixed;
+  z-index: 1;
+  padding: 10px 14px;
+  background: var(--prussian);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.45;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.tip-label { color: #cfe0ef; }
+.tip-row { display: flex; align-items: center; gap: 8px; }
+.tip .key { box-shadow: 0 0 0 1px #ffffff80; }
+.tip .key.s0 { box-shadow: none; }
+
+@media (max-width: 640px) {
+  body { font-size: 18px; }
+  body::before { height: 56px; }
+  main { padding: 16px 20px 64px; }
+  h1 { font-size: 36px; }
+  h1 + p { font-size: 20px; }
+}

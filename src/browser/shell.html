@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estampes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23123a6b'/%3E%3Cstop offset='1' stop-color='%23cfe0ef'/%3E%3C/linearGradient%3E%3Crect width='32' height='32' rx='5' fill='url(%23g)'/%3E%3C/svg%3E">
+<style>
+  html, body { margin: 0; height: 100%; background: #fafbfc; }
+  body { display: flex; flex-direction: column; }
+  iframe { flex: 1; width: 100%; border: 0; }
+  p { margin: 0; padding: 10px 24px; background: #123a6b; color: #fff; font: 15px/1.4 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<!-- Without allow-same-origin, a page cannot reach this one or the server. -->
+<iframe title="Page" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+<p role="status" hidden>This session has ended, so this page will be gone once you close the tab.</p>
+<script>
+  const frame = document.querySelector('iframe');
+  let shown = null;
+
+  // A new page cannot bring its tab to the front, so the tab's title marks it until it is seen.
+  const retitle = () => {
+    if (!document.hidden) shown.seen = true;
+    document.title = shown.seen ? shown.title : `● ${shown.title}`;
+  };
+  document.addEventListener('visibilitychange', () => shown && retitle());
+
+  const events = new EventSource('/events');
+  events.addEventListener('page', ({ data }) => {
+    const page = JSON.parse(data);
+    // The same page comes again when the connection was lost for a moment.
+    if (page.rev === shown?.rev) return;
+    shown = { ...page, seen: false };
+    frame.src = `/page/${page.rev}`;
+    frame.title = page.title;
+    retitle();
+  });
+  events.addEventListener('ended', () => {
+    events.close();
+    document.querySelector('p').hidden = false;
+  });
+
+  // How the page went, so Claude can fix what did not work. Nothing the person does is sent.
+  addEventListener('message', ({ source, data }) => {
+    if (source !== frame.contentWindow || data?.estampes !== 'report') return;
+    const { rev, errors, drawn } = data;
+    fetch('/report', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-estampes': '{{token}}' },
+      body: JSON.stringify({ rev, errors, drawn }),
+    });
+  });
+</script>
+</body>
+</html>
