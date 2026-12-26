@@ -12,6 +12,9 @@ export function readJson(file) {
   }
 }
 
+/** The name and version that pages show. */
+export const NAME = `Estampes ${readJson(new URL('../.claude-plugin/plugin.json', import.meta.url)).version}`;
+
 /** Whether a process with this id is running. */
 export function alive(pid) {
   try {

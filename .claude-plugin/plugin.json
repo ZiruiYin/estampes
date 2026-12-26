@@ -1,7 +1,7 @@
 {
   "name": "estampes",
-  "version": "0.1.2",
-  "description": "Answers with a picture beside them. Opens a temporary, view-only page in a browser tab with diagrams, charts, equations, tables or a layout made for the question.",
+  "version": "0.1.3",
+  "description": "A Claude plugin that renders rich content in a temporary browser tab when the terminal falls short.",
   "author": {
     "name": "Zirui Yin"
   },

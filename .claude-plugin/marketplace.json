@@ -8,7 +8,7 @@
     {
       "name": "estampes",
       "source": "./",
-      "description": "Answers with a picture beside them, in a temporary browser tab."
+      "description": "A Claude plugin that renders rich content in a temporary browser tab when the terminal falls short."
     }
   ]
 }

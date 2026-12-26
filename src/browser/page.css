@@ -121,6 +121,9 @@ summary { width: fit-content; color: var(--blue); font-size: 17px; cursor: point
 .numbers tbody th { font-weight: 400; }
 .numbers th:not(:first-child), .numbers td { text-align: right; }
 
+/* Only in a kept copy. In the tab, the frame around the page says it. */
+.made { margin-top: 72px; color: var(--ink-soft); font-size: 15px; }
+
 .tip {
   position: fixed;
   z-index: 1;

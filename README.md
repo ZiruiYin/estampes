@@ -13,7 +13,7 @@ Sometimes Claude Code gives a perfectly good explanation, except you have to ren
 
 ## Install
 
-It needs Node 20 or later.
+It needs Node 20 or later. It is made to run on Windows, Mac and Linux, but has only been tested on Windows so far.
 
 ```
 /plugin install estampes --marketplace ZiruiYin/estampes

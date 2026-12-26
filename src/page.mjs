@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { Marked } from '../vendor/marked.esm.mjs';
 import { drawChart } from './chart.mjs';
-import { escapeHtml, Trouble } from './common.mjs';
+import { escapeHtml, NAME, Trouble } from './common.mjs';
 import { drawMath, mathExtensions, mathStyle } from './math.mjs';
 
 const read = (file, encoding = 'utf8') => readFileSync(new URL(file, import.meta.url), encoding);
@@ -80,10 +80,12 @@ function buildQuick(source, origin) {
 <style>
 ${equations > 0 ? `${mathStyle()}\n` : ''}${STYLE}
 </style>
+<style data-live>.made { display: none; }</style>
 </head>
 <body>
 <main>
-${body}</main>
+${body}<footer class="made">${NAME}</footer>
+</main>
 ${charts > 0 ? `<script>\n${TOOLTIPS}</script>` : ''}
 ${diagrams > 0 ? `<script data-live src="${origin}/lib/mermaid.min.js"></script>\n<script data-live src="${origin}/lib/diagrams.js"></script>` : ''}
 </body>

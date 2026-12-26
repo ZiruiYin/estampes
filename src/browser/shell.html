@@ -9,12 +9,14 @@
   html, body { margin: 0; height: 100%; background: #fafbfc; }
   body { display: flex; flex-direction: column; }
   iframe { flex: 1; width: 100%; border: 0; }
+  footer { padding: 5px 24px 6px; border-top: 1px solid #d3dde7; color: #4d6480; font: 13px/1.4 system-ui, sans-serif; text-align: right; }
   p { margin: 0; padding: 10px 24px; background: #123a6b; color: #fff; font: 15px/1.4 system-ui, sans-serif; }
 </style>
 </head>
 <body>
 <!-- Without allow-same-origin, a page cannot reach this one or the server. -->
 <iframe title="Page" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+<footer>{{name}}</footer>
 <p role="status" hidden>This session has ended, so this page will be gone once you close the tab.</p>
 <script>
   const frame = document.querySelector('iframe');

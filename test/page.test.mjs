@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { drawChart } from '../src/chart.mjs';
+import { NAME } from '../src/common.mjs';
 import { buildPage } from '../src/page.mjs';
 
 const ORIGIN = 'http://127.0.0.1:1';
@@ -31,6 +32,13 @@ test('a chart that cannot be drawn is reported by number, and the page still has
 });
 
 const quick = (source) => buildPage(source, 'quick', ORIGIN);
+
+test('a kept copy says its name and version, which the live page leaves to the frame', () => {
+  assert.match(NAME, /^Estampes \d+\.\d+\.\d+$/);
+  const { html } = quick('# A');
+  assert.ok(html.includes(`<footer class="made">${NAME}</footer>`));
+  assert.match(html, /<style data-live>\.made \{ display: none; \}<\/style>/);
+});
 
 test('equations are drawn in lines, in tables and on their own', () => {
   const { title, html, errors } = quick('# The $E$ law\n\nSo $E = mc^2$, or the $n$th.\n$$\n\\int_0^1 x\\,dx\n$$\nAfter it.\n\n| a |\n| --- |\n| $\\alpha \\vert \\beta$ |\n');

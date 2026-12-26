@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { alive, readJson } from '../src/common.mjs';
+import { alive, NAME, readJson } from '../src/common.mjs';
 
 const CLI = fileURLToPath(new URL('../estampes.mjs', import.meta.url));
 const root = realpathSync.native(mkdtempSync(path.join(os.tmpdir(), 'estampes-test-')));
@@ -55,6 +55,8 @@ test('a page is shown, kept in the project, and deleted with its session', async
   const { port, pid } = server();
   const page = await (await fetch(`http://127.0.0.1:${port}/page/1`)).text();
   assert.match(page, /<p>Hello<\/p>/);
+  const frame = await (await fetch(`http://127.0.0.1:${port}/`)).text();
+  assert.ok(frame.includes(`<footer>${NAME}</footer>`) && !frame.includes('{{'));
 
   // The next page gets the next number, and the same server.
   assert.match(await estampes(['open', 'one', project]), /2\.md/);

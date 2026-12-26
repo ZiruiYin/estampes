@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { alive, readJson, Trouble } from './common.mjs';
+import { alive, NAME, readJson, Trouble } from './common.mjs';
 import { buildPage } from './page.mjs';
 
 const folder = path.resolve(process.argv[2]);
@@ -23,7 +23,7 @@ const ASSETS = {
   '/lib/diagrams.js': new URL('./browser/diagrams.js', import.meta.url),
   '/lib/report.js': new URL('./browser/report.js', import.meta.url),
 };
-const SHELL = readFileSync(new URL('./browser/shell.html', import.meta.url), 'utf8');
+const SHELL = readFileSync(new URL('./browser/shell.html', import.meta.url), 'utf8').replace('{{name}}', NAME);
 
 let origin;
 /** The page on show: { rev, title, html, number }. */
