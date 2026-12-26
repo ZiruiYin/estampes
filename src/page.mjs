@@ -1,8 +1,9 @@
 // Turns the file Claude wrote into the page the browser gets.
 import { readFileSync } from 'node:fs';
-import { Marked } from '../vendor/marked.esm.js';
+import { Marked } from '../vendor/marked.esm.mjs';
 import { drawChart } from './chart.mjs';
 import { escapeHtml, Trouble } from './common.mjs';
+import { drawMath, mathExtensions, mathStyle } from './math.mjs';
 
 const read = (file, encoding = 'utf8') => readFileSync(new URL(file, import.meta.url), encoding);
 
@@ -18,14 +19,25 @@ const FONTS = [
 const STYLE = `${FONTS.join('\n')}\n${read('./browser/page.css')}`;
 const TOOLTIPS = read('./browser/tooltips.js');
 
-/** Markdown, with ```mermaid and ```chart blocks drawn. What is marked data-live is left out of a kept copy. */
+/** Markdown, with equations and ```mermaid and ```chart blocks drawn. What is marked data-live is left out of a kept copy. */
 function buildQuick(source, origin) {
   const errors = [];
   let charts = 0;
   let diagrams = 0;
+  let equations = 0;
   let title = null;
   const marked = new Marked({ gfm: true });
   marked.use({
+    extensions: mathExtensions((source, isBlock) => {
+      equations++;
+      try {
+        return drawMath(source, isBlock);
+      } catch (error) {
+        if (!(error instanceof Trouble)) throw error;
+        errors.push(`Equation ${equations}: ${error.message}`);
+        return `<code class="failed">${escapeHtml(source)}</code>`;
+      }
+    }),
     walkTokens(token) {
       if (token.type === 'heading') title ??= plainText(token);
     },
@@ -66,7 +78,7 @@ function buildQuick(source, origin) {
 <script data-live src="${origin}/lib/report.js"></script>
 <script data-live>window.estampes.quick = true;</script>
 <style>
-${STYLE}
+${equations > 0 ? `${mathStyle()}\n` : ''}${STYLE}
 </style>
 </head>
 <body>

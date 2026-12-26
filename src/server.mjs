@@ -149,7 +149,8 @@ async function answer(request, response) {
       return end();
     }
   } else if (pathname === '/') {
-    return send(200, 'text/html', SHELL.replace('{{token}}', token), { 'content-security-policy': "frame-ancestors 'none'" });
+    // A page's own policy cannot stop it from going to another website, with data in the address. This one can.
+    return send(200, 'text/html', SHELL.replace('{{token}}', token), { 'content-security-policy': `frame-src ${origin}/page/; frame-ancestors 'none'` });
   } else if (pathname === '/events') {
     response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
     response.write(': hello\n\n');

@@ -92,6 +92,8 @@ test('other websites can neither read the server nor command it', async () => {
   const page = await request(port, '/page/1');
   assert.equal(page.statusCode, 200);
   assert.match(page.headers['content-security-policy'], /default-src 'none'/);
+  // Without this a page could go to another website and take data with it.
+  assert.match((await request(port, '/')).headers['content-security-policy'], new RegExp(`frame-src http://127\\.0\\.0\\.1:${port}/page/;`));
   assert.ok(token.length > 30);
   await estampes(['end'], { input: JSON.stringify({ session_id: 'three' }) });
 });

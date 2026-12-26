@@ -1,5 +1,8 @@
 // Runs first in every page. Collects what goes wrong and reports it once the page is drawn.
 (() => {
+  // Video calls can send data out, and no page policy stops them. A frame inside the page still has them.
+  for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection']) delete window[name];
+
   const errors = [];
   const add = (text) => {
     if (errors.length < 10 && !errors.includes(text)) errors.push(text);

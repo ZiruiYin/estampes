@@ -1,6 +1,6 @@
 ---
 name: show
-description: Answer as usual, with a picture beside it. Opens a temporary, view-only page in a browser tab with diagrams, charts, tables or a layout made for the question.
+description: Answer as usual, with a picture beside it. Opens a temporary, view-only page in a browser tab with diagrams, charts, equations, tables or a layout made for the question.
 argument-hint: "[what you want answered or shown]"
 disable-model-invocation: true
 allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/estampes.mjs" *), PowerShell(node "${CLAUDE_PLUGIN_ROOT}/estampes.mjs" *), Write(~/AppData/Local/Temp/estampes/**), Edit(~/AppData/Local/Temp/estampes/**), Write(//tmp/estampes-*/**), Edit(//tmp/estampes-*/**), Write(//private/tmp/estampes-*/**), Edit(//private/tmp/estampes-*/**)
@@ -40,7 +40,9 @@ This is for this request only. Make another page when they call Estampes again. 
 
 ## Quick format (.md)
 
-Use this unless the page needs something it cannot do. Write only the content, and Estampes does the styling. It is Markdown, with one `#` title, and two kinds of drawn blocks.
+Use this unless the page needs something it cannot do. Write only the content, and Estampes does the styling. It is Markdown, with one `#` title, plus equations and two kinds of drawn blocks.
+
+Equations are LaTeX: `$E = mc^2$` within a line, and `$$` before and after for one on its own. They do not work inside diagrams and charts. In a table, write `\vert` for a bar. Prices with a dollar sign stay as they are.
 
 Any Mermaid diagram, without colors or themes of its own:
 
@@ -78,7 +80,7 @@ Cells hold plain numbers, or nothing where there is no data. `title` and `unit` 
 
 Use this when the layout or the interaction is the point: a mockup of a screen, an explainer with sliders, an annotated drawing. It takes several times longer to write.
 
-Write one complete HTML file with a `<title>`. Put all styles, scripts and pictures inside it, because the page cannot load anything from the internet or from disk. `localStorage` and cookies do not work either. Design it for its subject.
+Write one complete HTML file with a `<title>`. Put all styles, scripts and pictures inside it, because the page cannot load anything from the internet or from disk. `localStorage` and cookies do not work either. Write equations as MathML, which browsers draw by themselves. Design it for its subject.
 
 ## Keeping a page
 

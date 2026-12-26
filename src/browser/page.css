@@ -63,6 +63,12 @@ code { padding: 0.15em 0.35em; background: var(--wash); border-radius: 3px; }
 pre { margin: 20px 0; padding: 18px 20px; overflow-x: auto; background: var(--wash); line-height: 1.55; }
 pre code { padding: 0; background: none; font-size: inherit; }
 
+/* Equations */
+.katex { font-size: 1.08em; }
+.equation { max-width: 42rem; margin: 24px 0; overflow: auto hidden; }
+.equation .katex-display { margin: 0; padding: 4px 0; }
+.equation .katex { font-size: 1.2em; }
+
 /* Tables */
 .table { margin: 24px 0; overflow-x: auto; }
 table { border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
@@ -80,6 +86,7 @@ figcaption { margin-bottom: 14px; color: var(--prussian); font-size: 20px; font-
 /* Everywhere, so that Mermaid also measures with these digits. */
 svg * { font-variant-numeric: lining-nums; }
 .failed { padding: 16px 20px; background: #fdeeee; }
+code.failed { padding: 0.15em 0.35em; white-space: pre-wrap; }
 .failed p { margin: 0; }
 .failed pre { margin: 12px 0 0; padding: 0; background: none; }
 

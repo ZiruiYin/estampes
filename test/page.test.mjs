@@ -30,6 +30,34 @@ test('a chart that cannot be drawn is reported by number, and the page still has
   assert.match(html, /The end/);
 });
 
+const quick = (source) => buildPage(source, 'quick', ORIGIN);
+
+test('equations are drawn in lines, in tables and on their own', () => {
+  const { title, html, errors } = quick('# The $E$ law\n\nSo $E = mc^2$, or the $n$th.\n$$\n\\int_0^1 x\\,dx\n$$\nAfter it.\n\n| a |\n| --- |\n| $\\alpha \\vert \\beta$ |\n');
+  assert.equal(title, 'The E law');
+  assert.deepEqual(errors, []);
+  assert.equal(count(html, 'class="katex"'), 5);
+  assert.equal(count(html, 'class="equation"'), 1);
+  assert.match(html, /<p>After it\.<\/p>/);
+  // Its fonts are inside, and only there when they are needed.
+  assert.match(html, /font-family:KaTeX_Main;[^}]*src:url\(data:font\/woff2/);
+  assert.ok(!html.includes('url(fonts/'));
+  assert.ok(!quick('# A').html.includes('KaTeX'));
+});
+
+test('prices, code and escaped signs are not equations', () => {
+  for (const text of ['It costs $5 and $10.', 'From $5-$10 a month.', 'Use `$a` and `$b`.', '\\$x\\$ stays.', 'Run $a `b$`.', 'Only $$ here.', '```\n$$\nx\n$$\n```']) {
+    assert.ok(!quick(text).html.includes('KaTeX'), text);
+  }
+});
+
+test('an equation that cannot be drawn is reported by number', () => {
+  const { html, errors } = quick('# A\n\n$x$ and $\\frac{1$ and <b>on</b>');
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /^Equation 2: .*expected '}'.*frac/);
+  assert.match(html, /<code class="failed">\\frac\{1<\/code>/);
+});
+
 test('free HTML stays as written, with the report added on an existing line', () => {
   const source = '<!doctype html>\n<html><head lang="en">\n<title>Mine</title></head>\n<body><header>Hi</header></body></html>';
   const { title, html } = buildPage(source, 'free', ORIGIN);
