@@ -54,16 +54,46 @@ function readChart(source) {
 
 // --- Numbers and text
 
-function writeNumber(value, unit, compact = false) {
-  const size = Math.abs(value);
-  const text = size.toLocaleString('en-US', compact && size >= 10_000 ? { notation: 'compact', maximumFractionDigits: 1 } : { maximumFractionDigits: 2 });
+const EXACT = { maximumFractionDigits: 20 };
+const SHORT = { notation: 'compact', maximumFractionDigits: 1 };
+
+function write(value, unit, style) {
+  const text = Math.abs(value).toLocaleString('en-US', style);
   const sign = value < 0 ? '−' : '';
   if (/^[$€£]$/.test(unit)) return `${sign}${unit}${text}`;
   return `${sign}${text}${unit === '%' ? '%' : unit && ` ${unit}`}`;
 }
 
-/** A safe guess, as there is no browser here to measure in. */
-const textWidth = (text) => [...text].reduce((sum, c) => sum + (c.codePointAt(0) > 0x2e7f ? FONT_SIZE : FONT_SIZE * 0.5), 0);
+/** A value beside its mark: 1,234.57, 45.33, 0.0012. */
+const writeNumber = (value, unit) => write(value, unit, Math.abs(value) < 100 ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: 2 });
+
+/** The numbers along an axis, all in one style: $0, $5K, $10K. In full if they are small, or if a short one would be rounded. */
+function writeMarks(ticks, unit) {
+  const isExact = (tick) => tick.toLocaleString('en-US', SHORT) === tick.toLocaleString('en-US', { ...SHORT, ...EXACT });
+  const style = ticks.some((tick) => Math.abs(tick) >= 10_000) && ticks.every(isExact) ? SHORT : EXACT;
+  return ticks.map((tick) => write(tick, unit, style));
+}
+
+/** The page's font: how wide its characters are, in hundredths of its size. There is no browser here to measure in. */
+const WIDTHS = new Map(
+  Object.entries({
+    24: " ',.:;·i",
+    31: 'l!Ij"(/[\\]{}°f)-J|',
+    37: 'rt?*s',
+    42: '`czL^v£',
+    46: '$Fyx_aek',
+    49: '0123456789S+<=>E~−–€×Tgo',
+    53: 'bpqu#CPdhnYZ',
+    58: 'BKRVA…',
+    63: 'XGU',
+    69: 'OQDwHN&',
+    82: 'Mm%',
+    93: '@W—',
+  }).flatMap(([width, characters]) => [...characters].map((c) => [c, Number(width)])),
+);
+/** An accented letter is as wide as its plain one. Other scripts come from another font, so they get plenty. */
+const charWidth = (c) => WIDTHS.get(c) ?? WIDTHS.get(c.normalize('NFD')[0]) ?? (c.codePointAt(0) > 0x2e7f ? 100 : 70);
+const textWidth = (text) => ([...text].reduce((sum, c) => sum + charWidth(c), 0) * FONT_SIZE) / 100;
 
 function shorten(text, width) {
   if (textWidth(text) <= width) return text;
@@ -112,7 +142,7 @@ function horizontal(chart, { low, high, rowHeight, endLabel, hasAxis }, drawRow)
   const labels = chart.rows.map((row) => shorten(row.label, 220));
   const left = Math.max(...labels.map(textWidth)) + 14;
   const ticks = hasAxis ? ticksFor(low, high) : [low, high];
-  const marks = hasAxis ? ticks.map((tick) => writeNumber(tick, chart.unit, true)) : [];
+  const marks = hasAxis ? writeMarks(ticks, chart.unit) : [];
   // Room for the numbers after the bars, and for the half of the last mark that is past its line.
   const ends = Math.max(endLabel ? Math.max(...chart.rows.map((row) => textWidth(endLabel(row)))) + 10 : 0, textWidth(marks.at(-1) ?? '') / 2 + 4);
   // A negative bar's number goes on its left.
@@ -189,7 +219,7 @@ function drawLines(chart) {
   const [least, most] = [Math.min(...values), Math.max(...values)];
   // From zero, unless that would flatten the lines against the top.
   const ticks = ticksFor(least > 0 && least < most * 0.6 ? 0 : least, most);
-  const marks = ticks.map((tick) => writeNumber(tick, chart.unit, true));
+  const marks = writeMarks(ticks, chart.unit);
   const [top, bottom] = [12, 272];
   const y = (value) => bottom - ((value - ticks[0]) / (ticks.at(-1) - ticks[0])) * (bottom - top);
 
@@ -240,7 +270,7 @@ const DRAW = { bar: drawBars, stack: drawStacks, line: drawLines };
 function numbers(chart) {
   const head = chart.head.map((name) => `<th>${escapeHtml(name)}</th>`).join('');
   const body = chart.rows.map((row) => {
-    const cells = row.values.map((value) => `<td>${value === null ? '' : escapeHtml(writeNumber(value, chart.unit))}</td>`);
+    const cells = row.values.map((value) => `<td>${value === null ? '' : escapeHtml(write(value, chart.unit, EXACT))}</td>`);
     return `<tr><th>${escapeHtml(row.label)}</th>${cells.join('')}</tr>`;
   });
   return `<details><summary>Show the numbers</summary><table class="numbers"><thead><tr>${head}</tr></thead><tbody>${body.join('')}</tbody></table></details>`;

@@ -112,6 +112,35 @@ test('charts of odd numbers have no broken coordinates', () => {
   }
 });
 
+/** The numbers along a chart's axis. */
+const marks = (values, unit = '$') => [...chart('line', `| x | v |\n${values.map((value, i) => `| p${i} | ${value} |`).join('\n')}`, `unit: ${unit}`).matchAll(/class="quiet"[^>]*>([^<p]*)</g)].map(([, text]) => text);
+
+test('the numbers along an axis share one style, and none is rounded', () => {
+  assert.deepEqual(marks([0, 14974]), ['$0', '$5K', '$10K', '$15K']);
+  assert.deepEqual(marks([0, 4800]), ['$0', '$2,000', '$4,000', '$6,000']);
+  assert.deepEqual(marks([10000, 11000]), ['$10,000', '$10,250', '$10,500', '$10,750', '$11,000']);
+  assert.deepEqual(marks([100000, 100090]), ['$100,000', '$100,025', '$100,050', '$100,075', '$100,100']);
+  assert.deepEqual(marks([-20000, 15000]), ['−$20K', '−$10K', '$0', '$10K', '$20K']);
+  assert.deepEqual(marks([0.1, 0.3], '%'), ['0%', '0.1%', '0.2%', '0.3%']);
+  for (const values of [[0.001, 0.004], [1.001, 1.004], [1e6, 1.9e6], [3, 7e9], [0, 1e-7]]) {
+    const all = marks(values);
+    assert.equal(new Set(all).size, all.length, all.join(' '));
+  }
+});
+
+test('small numbers are not rounded away', () => {
+  const html = chart('bar', '| a | b |\n| x | 0.001 |\n| y | 1.004 |\n| z | 45.33333 |');
+  for (const text of ['0.001', '1.004', '45.33']) assert.ok(html.includes(`>${text}</text>`), text);
+  // The table has them as they were given.
+  assert.match(html, /<td>45\.33333<\/td>/);
+});
+
+test('labels of wide characters have enough room', () => {
+  // As measured in a browser: two digits of 48 and a percent sign of 82, at 15 pixels.
+  const [, x] = /<text x="([\d.]+)"[^>]*>10%</.exec(chart('bar', '| a | b |\n| 2% | 1 |\n| 10% | 2 |'));
+  assert.ok(Number(x) >= ((48 + 48 + 82) * 15) / 100, x);
+});
+
 test('a chart says what is wrong with its block', () => {
   assert.throws(() => chart('pie', '| a | b |\n| x | 1 |'), /"pie" is not a chart type. Use bar, stack, line/);
   assert.throws(() => chart('bar', '| a | b |'), /at least one row/);
