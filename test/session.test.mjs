@@ -66,8 +66,14 @@ test('a page is shown, kept in the project, and deleted with its session', async
   const kept = /Saved as (.*)/.exec(await estampes(['keep', file]))[1];
   assert.match(kept, /\/project\/estampes\/\d{4}-\d\d-\d\d-login-flow-été\.html$/);
   assert.equal(readFileSync(kept, 'utf8'), html);
+
+  // Git ignores the new folder, until the person deletes the file that says so.
+  const ignore = path.join(path.dirname(kept), '.gitignore');
+  assert.match(readFileSync(ignore, 'utf8'), /^\*$/m);
+  rmSync(ignore);
   assert.match(await estampes(['keep', file]), /login-flow-été-2\.html/);
   assert.match(await estampes(['keep', file, '../../My page']), /\/project\/estampes\/[\d-]+-my-page\.html/);
+  assert.ok(!existsSync(ignore));
 
   await estampes(['end'], { input: JSON.stringify({ session_id: 'one' }) });
   assert.ok(!existsSync(folder));

@@ -147,7 +147,9 @@ function keep(given, name) {
   const now = new Date();
   const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
   const target = path.join(readJson(path.join(folder, 'session.json')).project, 'estampes');
-  mkdirSync(target, { recursive: true });
+  // Only with a new folder: one that was there may hold something else, or its .gitignore was deleted on purpose.
+  const isNew = mkdirSync(target, { recursive: true }) !== undefined;
+  if (isNew) writeFileSync(path.join(target, '.gitignore'), '# Keeps these pages out of git. Delete this file to commit them.\n*\n');
   for (let copy = 1; ; copy++) {
     const kept = path.join(target, `${date}-${slug}${copy > 1 ? `-${copy}` : ''}.html`);
     try {

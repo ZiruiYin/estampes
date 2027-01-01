@@ -90,4 +90,4 @@ Pages are deleted when the session ends. When the person asks to keep one ("keep
 node "${CLAUDE_PLUGIN_ROOT}/estampes.mjs" keep "<the page's path>" "<name>"
 ```
 
-It saves the page in the project's `estampes` folder as one HTML file that opens in any browser. Tell them where it is. Do not commit it unless they ask.
+It saves the page in the project's `estampes` folder as one HTML file that opens in any browser. Tell them where it is. If this creates the folder, git ignores it, through a `.gitignore` inside it. Commit a page only if they ask, with `git add -f`.

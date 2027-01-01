@@ -1,6 +1,6 @@
 {
   "name": "estampes",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "A Claude plugin that renders rich content in a temporary browser tab when the terminal falls short.",
   "author": {
     "name": "Zirui Yin"
